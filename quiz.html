@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <title>Quiz: Combate à Falsificação de Medicamentos</title>
+    <style>
+        body { font-family: Arial, sans-serif; background-color: #f4f4f9; display: flex; justify-content: center; padding: 20px; }
+        #quiz-container { background: white; padding: 30px; border-radius: 10px; box-shadow: 0 4px 10px rgba(0,0,0,0.1); width: 100%; max-width: 600px; }
+        .timer { font-weight: bold; color: #d9534f; margin-bottom: 10px; }
+        .question { font-size: 1.2em; margin-bottom: 15px; }
+        .options button { display: block; width: 100%; padding: 10px; margin-bottom: 8px; border: 1px solid #ddd; border-radius: 5px; cursor: pointer; text-align: left; }
+        .options button:hover { background-color: #f0f0f0; }
+        .correct { background-color: #dff0d8 !important; border-color: #d6e9c6 !important; }
+        .wrong { background-color: #f2dede !important; border-color: #ebccd1 !important; }
+        #result { font-size: 1.5em; text-align: center; display: none; }
+    </style>
+</head>
+<body>
+
+<div id="quiz-container">
+    <div id="timer" class="timer">Tempo: 30s</div>
+    <div id="question-box">
+        <div id="question" class="question"></div>
+        <div id="options" class="options"></div>
+    </div>
+    <div id="result"></div>
+</div>
+
+<script>
+const quizData = [
+    { q: "1. O que define um medicamento como falsificado?", a: ["Um remédio que venceu o prazo de validade.", "Um produto ilícito que imita o original, mas pode ter dosagens erradas ou substâncias tóxicas.", "Um medicamento genérico vendido em farmácias autorizadas.", "Um remédio que causou um efeito colateral comum."], correct: 1 },
+    { q: "2. Qual é um dos principais riscos à saúde ao usar um medicamento falso?", a: ["Cura mais rápida da doença.", "Falha no tratamento e possível agravamento da doença.", "Melhora na resistência do sistema imunológico.", "Redução do preço de tratamentos futuros."], correct: 1 },
+    { q: "3. Qual destes sinais pode indicar que a embalagem de um remédio é fraudulenta?", a: ["Presença do nome do fabricante.", "Lacre de segurança intacto.", "Impressão de baixa qualidade, erros de ortografia ou ausência de bula.", "Presença do número do lote e data de validade."], correct: 2 },
+    { q: "4. Qual é o papel fundamental do farmacêutico no combate a esse crime?", a: ["Apenas vender o produto que o cliente pede.", "Verificar a procedência, integridade das embalagens e orientar o uso racional.", "Fabricar os medicamentos artesanalmente no balcão.", "Ignorar alterações na embalagem se o preço for bom."], correct: 1 },
+    { q: "5. O uso de antibióticos falsificados pode causar qual problema coletivo grave?", a: ["Diminuição da poluição ambiental.", "Resistência microbiana, criando bactérias mais difíceis de tratar.", "Aumento da eficácia de outros remédios.", "Redução das filas nos hospitais."], correct: 1 },
+    { q: "6. Em qual tipo de medicamento a incidência de falsificação é maior no Brasil?", a: ["Medicamentos de baixo custo e uso comum.", "Vitaminas naturais vendidas em feiras.", "Produtos de alto custo, devido ao seu valor econômico.", "Medicamentos que não precisam de receita médica."], correct: 2 },
+    { q: "7. O que o consumidor deve fazer ao suspeitar que um medicamento é falso?", a: ["Jogar no lixo comum imediatamente.", "Tomar uma dose menor para testar.", "Não utilizar o produto e denunciar à ANVISA ou à Vigilância Sanitária.", "Tentar revender para recuperar o dinheiro."], correct: 2 },
+    { q: "8. Qual agência brasileira é responsável pelo monitoramento e apreensão de lotes falsificados?", a: ["Polícia Militar.", "ANVISA (Agência Nacional de Vigilância Sanitária).", "Secretaria da Fazenda.", "Ministério da Educação."], correct: 1 },
+    { q: "9. Qual lei brasileira estabelece as normas para a rastreabilidade de medicamentos?", a: ["Lei nº 11.903/2009.", "Código de Trânsito Brasileiro.", "Lei de Diretrizes e Bases.", "Lei do Silêncio."], correct: 0 },
+    { q: "10. Além da Polícia Federal, qual órgão internacional colabora com a ANVISA na repressão a esses crimes?", a: ["Organização Mundial do Comércio.", "Interpol.", "Cruz Verdade.", "Greenpeace."], correct: 1 }
+];
+
+let currentQuestion = 0;
+let score = 0;
+let timeLeft = 30;
+let timerInterval;
+
+function startTimer() {
+    timeLeft = 30;
+    document.getElementById('timer').innerText = `Tempo: ${timeLeft}s`;
+    timerInterval = setInterval(() => {
+        timeLeft--;
+        document.getElementById('timer').innerText = `Tempo: ${timeLeft}s`;
+        if (timeLeft <= 0) {
+            clearInterval(timerInterval);
+            selectOption(-1); // Tempo esgotado
+        }
+    }, 1000);
+}
+
+function loadQuestion() {
+    const qBox = document.getElementById('question');
+    const optBox = document.getElementById('options');
+    qBox.innerText = quizData[currentQuestion].q;
+    optBox.innerHTML = '';
+    
+    quizData[currentQuestion].a.forEach((opt, index) => {
+        const btn = document.createElement('button');
+        btn.innerText = opt;
+        btn.onclick = () => selectOption(index);
+        optBox.appendChild(btn);
+    });
+    startTimer();
+}
+
+function selectOption(index) {
+    clearInterval(timerInterval);
+    const buttons = document.querySelectorAll('.options button');
+    const correctIdx = quizData[currentQuestion].correct;
+    
+    buttons.forEach((btn, i) => {
+        btn.disabled = true; // Bloqueia a opção de refazer
+        if (i === correctIdx) btn.classList.add('correct');
+        if (i === index && i !== correctIdx) btn.classList.add('wrong');
+    });
+
+    if (index === correctIdx) score++;
+
+    setTimeout(() => {
+        currentQuestion++;
+        if (currentQuestion < quizData.length) {
+            loadQuestion();
+        } else {
+            showResult();
+        }
+    }, 2000); // 2 segundos para ver a resposta correta antes da próxima
+}
+
+function showResult() {
+    document.getElementById('question-box').style.display = 'none';
+    document.getElementById('timer').style.display = 'none';
+    const res = document.getElementById('result');
+    res.style.display = 'block';
+    res.innerText = `Fim do Quiz! Você acertou ${score} de ${quizData.length} questões.`;
+}
+
+loadQuestion();
+</script>
+</body>
+</html>
